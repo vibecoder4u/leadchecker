@@ -20,6 +20,10 @@ def connect():
  CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,csrf TEXT NOT NULL,expires_at TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,industry TEXT NOT NULL,full_name TEXT NOT NULL,phone TEXT DEFAULT '',email TEXT DEFAULT '',source TEXT DEFAULT 'manual',need TEXT DEFAULT '',consent_status TEXT DEFAULT 'unknown',stage TEXT NOT NULL,score INTEGER NOT NULL,score_band TEXT NOT NULL,score_reasons TEXT NOT NULL,lead_type TEXT DEFAULT 'inbound',created_at TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS leads_workspace_idx ON leads(workspace_id,industry);
+ CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,lead_id TEXT NOT NULL,title TEXT NOT NULL,due_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL,completed_at TEXT);
+ CREATE INDEX IF NOT EXISTS tasks_workspace_due_idx ON tasks(workspace_id,status,due_at);
+ CREATE TABLE IF NOT EXISTS activities(id TEXT PRIMARY KEY,workspace_id TEXT NOT NULL,lead_id TEXT,kind TEXT NOT NULL,description TEXT NOT NULL,created_at TEXT NOT NULL);
+ CREATE INDEX IF NOT EXISTS activities_workspace_created_idx ON activities(workspace_id,created_at);
  """); d.commit(); return d
 def hashpw(p):
  salt=secrets.token_bytes(16); v=hashlib.pbkdf2_hmac("sha256",p.encode(),salt,310000)
@@ -30,6 +34,8 @@ def checkpw(p,s):
  except Exception:return False
 def lead_json(r):
  x=dict(r); x["name"]=x.pop("full_name"); x["type"]=x.pop("lead_type"); x["score_reasons"]=json.loads(x["score_reasons"]); return x
+def log_activity(d,wid,kind,description,lead_id=None):
+ d.execute("INSERT INTO activities VALUES(?,?,?,?,?,?)",(str(uuid.uuid4()),wid,lead_id,kind,description[:500],ts().isoformat()))
 def save(d,x,industry,wid):
  p=get_playbook(industry); name=str(x.get("full_name") or x.get("name") or "").strip()
  if not name: raise ValueError("full_name is required")
@@ -39,7 +45,8 @@ def save(d,x,industry,wid):
  if stage not in p["stages"]: raise ValueError("Invalid stage")
  phone=str(x.get("phone") or "").strip(); email=str(x.get("email") or "").strip().lower(); need=str(x.get("need") or x.get("requirement") or "").strip()[:1000]; source=str(x.get("source") or "manual")[:120]
  sc=score_lead({**x,"phone":phone,"email":email,"need":need,"source":source,"consent_status":consent}); lid=str(uuid.uuid4())
- d.execute("INSERT INTO leads VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(lid,wid,industry,name,phone,email,source,need,consent,stage,sc.score,sc.band,json.dumps(list(sc.reasons)),"inbound",ts().isoformat())); return lid
+ d.execute("INSERT INTO leads VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(lid,wid,industry,name,phone,email,source,need,consent,stage,sc.score,sc.band,json.dumps(list(sc.reasons)),"inbound",ts().isoformat()))
+ log_activity(d,wid,"lead_created","Lead created: "+name,lid); return lid
 class Handler(BaseHTTPRequestHandler):
  server_version="LeadCheckerLocal/0.3"
  def out(self,n,x,h=None):
@@ -83,6 +90,12 @@ class Handler(BaseHTTPRequestHandler):
    if not a:return
    s,w=a
    if p=="/api/industries":return self.out(200,{"industries":list_playbooks()})
+   if p=="/api/tasks":
+    rows=d.execute("SELECT t.*,l.full_name AS lead_name,l.industry AS industry FROM tasks t JOIN leads l ON l.id=t.lead_id WHERE t.workspace_id=? ORDER BY CASE WHEN t.status='open' THEN 0 ELSE 1 END,t.due_at LIMIT 200",(w["id"],)).fetchall()
+    return self.out(200,{"tasks":[dict(r) for r in rows]})
+   if p=="/api/activities":
+    rows=d.execute("SELECT a.*,l.full_name AS lead_name FROM activities a LEFT JOIN leads l ON l.id=a.lead_id WHERE a.workspace_id=? ORDER BY a.created_at DESC LIMIT 50",(w["id"],)).fetchall()
+    return self.out(200,{"activities":[dict(r) for r in rows]})
    if p in ("/api/leads","/api/analytics"):
     ind=parse_qs(urlparse(self.path).query).get("industry",[w["industry"]])[0].lower(); get_playbook(ind)
     rows=d.execute("SELECT * FROM leads WHERE workspace_id=? AND industry=? ORDER BY created_at DESC",(w["id"],ind)).fetchall(); leads=[lead_json(r) for r in rows]
@@ -114,6 +127,34 @@ class Handler(BaseHTTPRequestHandler):
     s,w=a; wid=w["id"]
     if p=="/api/logout":
      d.execute("DELETE FROM sessions WHERE token_hash=?",(hashlib.sha256(self.token().encode()).hexdigest(),));return self.out(200,{"ok":True},{"Set-Cookie":self.cookie("",0)})
+    if p.startswith("/api/leads/") and p.endswith("/stage"):
+     parts=p.strip("/").split("/"); lid=parts[2]
+     row=d.execute("SELECT * FROM leads WHERE id=? AND workspace_id=?",(lid,wid)).fetchone()
+     if not row:return self.out(404,{"error":"Lead not found"})
+     stage=str(x.get("stage") or "")
+     if stage not in get_playbook(row["industry"])["stages"]:raise ValueError("Invalid stage for this industry")
+     old=row["stage"]; d.execute("UPDATE leads SET stage=? WHERE id=? AND workspace_id=?",(stage,lid,wid))
+     log_activity(d,wid,"stage_changed",row["full_name"]+": "+old+" → "+stage,lid)
+     return self.out(200,{"ok":True,"stage":stage})
+    if p=="/api/tasks":
+     lid=str(x.get("lead_id") or ""); row=d.execute("SELECT * FROM leads WHERE id=? AND workspace_id=?",(lid,wid)).fetchone()
+     if not row:return self.out(404,{"error":"Lead not found in this workspace"})
+     title=str(x.get("title") or "").strip()
+     if not title or len(title)>160:raise ValueError("Task title is required (max 160 characters)")
+     due=str(x.get("due_at") or (ts()+timedelta(days=1)).isoformat())
+     try: datetime.fromisoformat(due.replace("Z","+00:00"))
+     except ValueError:raise ValueError("due_at must be an ISO-8601 date/time")
+     tid=str(uuid.uuid4()); now=ts().isoformat()
+     d.execute("INSERT INTO tasks(id,workspace_id,lead_id,title,due_at,status,created_at) VALUES(?,?,?,?,?,'open',?)",(tid,wid,lid,title,due,now))
+     log_activity(d,wid,"task_created","Follow-up task created: "+title,lid)
+     return self.out(201,{"task":{"id":tid,"lead_id":lid,"title":title,"due_at":due,"status":"open"}})
+    if p.startswith("/api/tasks/") and p.endswith("/complete"):
+     tid=p.strip("/").split("/")[2]
+     task=d.execute("SELECT * FROM tasks WHERE id=? AND workspace_id=?",(tid,wid)).fetchone()
+     if not task:return self.out(404,{"error":"Task not found"})
+     now=ts().isoformat(); d.execute("UPDATE tasks SET status='completed',completed_at=? WHERE id=? AND workspace_id=?",(now,tid,wid))
+     log_activity(d,wid,"task_completed","Follow-up completed: "+task["title"],task["lead_id"])
+     return self.out(200,{"ok":True,"status":"completed"})
     if p=="/api/leads":
      ind=str(x.get("industry") or w["industry"]).lower(); lid=save(d,x,ind,wid); return self.out(201,{"lead":lead_json(d.execute("SELECT * FROM leads WHERE id=?",(lid,)).fetchone())})
     if p=="/api/import":
