@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadChecker — AI Lead Workspace</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#748096;--line:#e7ebf2;--brand:#5146e5;--brand2:#766df2;--green:#15966b;--amber:#b7791f;--red:#c94b55;--shadow:0 8px 28px #26345a0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{background:#11182b;color:#d9def0;padding:24px 16px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:10px;padding:0 10px;font-size:19px;font-weight:750;letter-spacing:-.5px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#8c83ff,#4d43d8);display:grid;place-items:center;color:white;font-weight:900}.side-label{color:#79839c;font-size:10px;font-weight:750;letter-spacing:1.3px;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aab3c8;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#252d45;color:#fff}.nav .ico{width:18px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;border:1px solid #303951;border-radius:12px;padding:14px;color:#aeb7ca;font-size:12px}.side-bottom strong{color:#fff;display:block;margin-bottom:5px}.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;gap:16px}.crumb{color:var(--muted)}.top-actions{display:flex;align-items:center;gap:12px}.avatar{width:34px;height:34px;border-radius:50%;background:#e8e7ff;color:#5146e5;display:grid;place-items:center;font-weight:800}.wrap{max-width:1440px;margin:auto;padding:30px 34px 60px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}.heading h1{font-size:26px;letter-spacing:-.8px;margin:0 0 5px}.sub{color:var(--muted)}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:650;color:#354057}.btn.primary{background:var(--brand);border-color:var(--brand);color:white;box-shadow:0 5px 12px #5146e52b}.btn:hover{filter:brightness(.98)}.heading-actions{display:flex;gap:9px;flex-wrap:wrap}.industry-row{display:flex;gap:8px;overflow:auto;padding:2px 0 16px}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;white-space:nowrap;color:#59647a}.chip.active{background:#eeedff;border-color:#d9d6ff;color:#5146e5;font-weight:700}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.metric{padding:17px 18px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric-icon{width:31px;height:31px;border-radius:9px;background:#f0efff;color:var(--brand);display:grid;place-items:center;font-size:15px}.metric-value{font-size:27px;font-weight:780;letter-spacing:-1px;margin:12px 0 3px}.trend{font-size:11px;color:var(--green)}.content-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:16px}.panel{padding:18px;margin-bottom:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-size:15px;margin:0}.muted{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.search{min-width:190px;flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 11px;outline:none}.search:focus,input:focus,select:focus{border-color:#aaa4ff;box-shadow:0 0 0 3px #5146e514;outline:none}.select{border:1px solid var(--line);background:white;border-radius:8px;padding:9px;color:#59647a}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#8791a4;font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:11px 9px;border-bottom:1px solid var(--line)}td{padding:13px 9px;border-bottom:1px solid #f0f2f6;font-size:12px}tr:last-child td{border:0}.person{display:flex;align-items:center;gap:9px}.person-icon{width:30px;height:30px;border-radius:9px;background:#eef1f8;display:grid;place-items:center;font-weight:750;color:#56627a}.person strong{display:block;font-size:12px}.person small{color:var(--muted)}.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:700;background:#f0f2f6;color:#59647a}.tag.green{background:#e7f7f0;color:#12815c}.tag.amber{background:#fff5df;color:#a56a10}.tag.purple{background:#efedff;color:#5b50d9}.score{font-weight:800}.right-stack{display:grid;gap:0}.source-row,.task-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f0f2f6}.source-row:last-child,.task-row:last-child{border:0}.bar{height:6px;background:#eef0f5;border-radius:99px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#5146e5,#8c83ff);border-radius:99px}.task-left{display:flex;gap:10px;align-items:center}.task-icon{width:30px;height:30px;background:#f0efff;border-radius:9px;display:grid;place-items:center}.empty{padding:30px;text-align:center;color:var(--muted)}.footer-note{color:#9aa3b3;font-size:11px;margin-top:12px}.modal-backdrop{position:fixed;inset:0;background:#10182b70;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal-backdrop.open{display:flex}.modal{width:min(500px,100%);background:white;border-radius:16px;padding:23px;box-shadow:0 24px 80px #0b102c40}.modal h2{margin:0 0 5px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#68748a;font-weight:700}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px}.modal-actions{display:flex;justify-content:flex-end;gap:8px}.toast{position:fixed;bottom:22px;right:22px;background:#172033;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);display:none;z-index:9}.toast.show{display:block}
+@media(max-width:1000px){.shell{grid-template-columns:72px 1fr}.sidebar{padding:20px 10px}.brand{padding:0 8px}.brand-name,.side-label,.nav .nav-text,.side-bottom{display:none}.nav button{justify-content:center;padding:12px}.content-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.shell{display:block}.sidebar{height:58px;flex-direction:row;align-items:center;padding:8px 12px;position:sticky;top:0;z-index:2}.brand{padding:0}.nav{display:flex;margin-left:auto}.nav button{padding:9px}.nav button:not(.active){display:none}.topbar{height:55px;padding:0 16px}.wrap{padding:22px 14px}.heading{display:block}.heading-actions{margin-top:15px}.metrics{gap:9px}.metric{padding:13px}.metric-value{font-size:23px}.metric-top{font-size:11px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">L</div><span class="brand-name">LeadChecker</span></div>
+  <div><div class="side-label">WORKSPACE</div><nav class="nav">
+    <button class="active"><span class="ico">▦</span><span class="nav-text">Overview</span></button>
+    <button><span class="ico">◎</span><span class="nav-text">All leads</span></button>
+    <button><span class="ico">✧</span><span class="nav-text">AI qualification</span></button>
+    <button><span class="ico">↗</span><span class="nav-text">Follow-ups</span></button>
+    <button><span class="ico">▣</span><span class="nav-text">Appointments</span></button>
+  </nav></div>
+  <div><div class="side-label">MANAGE</div><nav class="nav">
+    <button><span class="ico">⌘</span><span class="nav-text">Integrations</span></button>
+    <button><span class="ico">⚙</span><span class="nav-text">Settings</span></button>
+  </nav></div>
+  <div class="side-bottom"><strong>Demo workspace</strong>Sample data only. Connect your own sources to use live leads.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">Workspace / <strong id="crumbIndustry">Gym & Fitness</strong></div><div class="top-actions"><span class="muted">Demo mode</span><div class="avatar">LC</div></div></header>
+<div class="wrap">
+  <section class="heading"><div><h1>Good afternoon 👋</h1><div class="sub">Here's what's happening with your leads today.</div></div><div class="heading-actions"><button class="btn" id="importBtn">↑ Import CSV</button><button class="btn primary" id="addBtn">＋ Add lead</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden></div></section>
+  <div class="industry-row" id="industryTabs"></div>
+  <section class="metrics">
+    <div class="metric"><div class="metric-top"><span>Total enquiries</span><span class="metric-icon">♧</span></div><div class="metric-value" id="mTotal">—</div><div class="trend">↑ Captured across connected sources</div></div>
+    <div class="metric"><div class="metric-top"><span>Qualified leads</span><span class="metric-icon">✧</span></div><div class="metric-value" id="mQualified">—</div><div class="trend">AI-assisted qualification</div></div>
+    <div class="metric"><div class="metric-top"><span>Appointments</span><span class="metric-icon">▣</span></div><div class="metric-value" id="mAppointments">—</div><div class="trend">Bookings recorded</div></div>
+    <div class="metric"><div class="metric-top"><span>Won customers</span><span class="metric-icon">↗</span></div><div class="metric-value" id="mWon">—</div><div class="trend">Recorded conversions</div></div>
+  </section>
+  <section class="content-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Lead pipeline</h2><div class="muted" style="font-size:11px;margin-top:3px">Review, qualify and move enquiries forward</div></div><span class="tag purple" id="industryBadge">GYM PLAYBOOK</span></div>
+        <div class="toolbar"><input class="search" id="search" placeholder="Search name, email or phone…"><select class="select" id="stageFilter"><option value="all">All stages</option><option>New enquiry</option><option>Contacted</option><option>Trial booked</option><option>Appointment booked</option><option>Won</option><option>Lost</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Lead</th><th>Source</th><th>Stage</th><th>Score</th><th>Type</th></tr></thead><tbody id="leadRows"></tbody></table></div>
+        <div class="footer-note">Demo records are fictional. A score is a prioritization aid, not a guarantee of conversion.</div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Recent activity</h2><span class="muted" style="font-size:11px">Workspace timeline</span></div><div id="activityList"></div></div>
+    </div>
+    <div class="right-stack">
+      <div class="panel"><div class="panel-head"><h2>Lead sources</h2><span class="muted">This month</span></div><div id="sourceList"></div></div>
+      <div class="panel"><div class="panel-head"><h2>Next actions</h2><span class="tag amber">Needs attention</span></div><div id="taskList"></div></div>
+      <div class="panel"><div class="panel-head"><h2>AI lead assistant</h2><span class="tag green">Ready</span></div><p class="muted" style="font-size:12px;margin:0 0 12px">Get a suggested next step from the lead details. AI actions will remain reviewable before any customer message is sent.</p><button class="btn primary" style="width:100%" id="assistBtn">✧ Review priority leads</button></div>
+    </div>
+  </section>
+</div>
+</main>
+</div>
+<div class="modal-backdrop" id="modal"><div class="modal"><h2>Add a lead</h2><div class="muted">Add an enquiry to this demo workspace.</div><form id="leadForm"><div class="form-grid">
+<div class="field"><label for="leadName">Full name *</label><input id="leadName" required placeholder="e.g. Aditi Sharma"></div>
+<div class="field"><label for="leadPhone">Phone</label><input id="leadPhone" placeholder="+91…"></div>
+<div class="field"><label for="leadEmail">Email</label><input id="leadEmail" type="email" placeholder="name@example.com"></div>
+<div class="field"><label for="leadSource">Source</label><select id="leadSource"><option>Website form</option><option>Referral</option><option>Walk-in</option><option>CSV import</option><option>Partner integration</option></select></div>
+<div class="field full"><label for="leadNeed">Enquiry / requirement</label><input id="leadNeed" placeholder="What are they interested in?"></div>
+</div><div class="modal-actions"><button type="button" class="btn" id="cancelBtn">Cancel</button><button class="btn primary" type="submit">Save lead</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const industries=[
+ {key:'gym',label:'Gym & Fitness',badge:'GYM PLAYBOOK',stages:['New enquiry','Contacted','Trial booked','Won','Lost'],event:'Trial booked'},
+ {key:'salon',label:'Salon & Beauty',badge:'SALON PLAYBOOK',stages:['New enquiry','Contacted','Appointment booked','Won','Lost'],event:'Appointment booked'},
+ {key:'coaching',label:'Coaching',badge:'COACHING PLAYBOOK',stages:['New enquiry','Contacted','Counselling booked','Won','Lost'],event:'Counselling booked'},
+ {key:'clinic',label:'Clinic',badge:'CLINIC PLAYBOOK',stages:['New enquiry','Contacted','Appointment booked','Won','Lost'],event:'Appointment booked'},
+ {key:'retail',label:'Retail & Shops',badge:'RETAIL PLAYBOOK',stages:['New enquiry','Contacted','Quote sent','Won','Lost'],event:'Quote sent'},
+ {key:'real_estate',label:'Real Estate',badge:'REAL ESTATE PLAYBOOK',stages:['New enquiry','Contacted','Site visit booked','Won','Lost'],event:'Site visit booked'},
+ {key:'services',label:'Professional Services',badge:'SERVICES PLAYBOOK',stages:['New enquiry','Contacted','Consultation booked','Won','Lost'],event:'Consultation booked'},
+ {key:'general',label:'Other Business',badge:'GENERAL PLAYBOOK',stages:['New enquiry','Contacted','Appointment booked','Won','Lost'],event:'Appointment booked'}
+];
+let current='gym';
+let leads=[
+ {name:'Aarav Mehta',phone:'+91 98765 43210',email:'aarav@example.com',source:'Website form',stage:'Trial booked',score:92,type:'inbound',need:'Strength training',industry:'gym'},
+ {name:'Diya Patel',phone:'+91 98111 22334',email:'diya@example.com',source:'Referral',stage:'New enquiry',score:84,type:'referral',need:'Weight training',industry:'gym'},
+ {name:'Kabir Shah',phone:'+91 98989 11223',email:'kabir@example.com',source:'Instagram form',stage:'Contacted',score:76,type:'inbound',need:'Personal training',industry:'gym'},
+ {name:'Mira Joshi',phone:'+91 97777 66554',email:'mira@example.com',source:'Walk-in',stage:'Won',score:95,type:'inbound',need:'Annual membership',industry:'gym'},
+ {name:'Rohan Verma',phone:'+91 96666 55443',email:'rohan@example.com',source:'Website form',stage:'New enquiry',score:61,type:'inbound',need:'Group classes',industry:'gym'},
+ {name:'Sara Khan',phone:'+91 95555 44332',email:'sara@example.com',source:'Referral',stage:'Contacted',score:72,type:'referral',need:'Fitness consultation',industry:'gym'},
+ {name:'Neel Rao',phone:'+91 94444 33221',email:'neel@example.com',source:'Partner integration',stage:'Lost',score:33,type:'inbound',need:'Membership enquiry',industry:'gym'}
+];
+const $=id=>document.getElementById(id);
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function stageTag(s){return s==='Won'?'green':s==='Lost'?'':'purple'}
+function renderTabs(){$('industryTabs').innerHTML=industries.map(i=>'<button class="chip '+(i.key===current?'active':'')+'" data-key="'+i.key+'">'+i.label+'</button>').join('');document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{current=b.dataset.key;render()})}
+function filtered(){const q=$('search').value.toLowerCase(),s=$('stageFilter').value;return leads.filter(l=>l.industry===current&&(!q||[l.name,l.phone,l.email,l.need].join(' ').toLowerCase().includes(q))&&(s==='all'||l.stage===s))}
+function render(){const pack=industries.find(i=>i.key===current);$('crumbIndustry').textContent=pack.label;$('industryBadge').textContent=pack.badge;renderTabs();const rows=filtered();const all=leads.filter(l=>l.industry===current);$('mTotal').textContent=all.length;$('mQualified').textContent=all.filter(l=>l.score>=70).length;$('mAppointments').textContent=all.filter(l=>l.stage.toLowerCase().includes('booked')).length;$('mWon').textContent=all.filter(l=>l.stage==='Won').length;
+$('stageFilter').innerHTML='<option value="all">All stages</option>'+pack.stages.map(s=>'<option>'+s+'</option>').join('');const oldStage=$('stageFilter').dataset.value;if(oldStage&&pack.stages.includes(oldStage))$('stageFilter').value=oldStage;
+$('leadRows').innerHTML=rows.length?rows.map(l=>'<tr><td><div class="person"><div class="person-icon">'+l.name.split(' ').map(x=>x[0]).slice(0,2).join('')+'</div><div><strong>'+escapeHtml(l.name)+'</strong><small>'+escapeHtml(l.email||l.phone||'No contact details')+'</small></div></div></td><td>'+escapeHtml(l.source)+'</td><td><span class="tag '+stageTag(l.stage)+'">'+escapeHtml(l.stage)+'</span></td><td class="score">'+l.score+'/100</td><td><span class="tag">'+escapeHtml(l.type)+'</span></td></tr>').join(''):'<tr><td colspan="5"><div class="empty">No leads match this view. Add a lead or import a CSV.</div></td></tr>';
+const src={};all.forEach(l=>src[l.source]=(src[l.source]||0)+1);$('sourceList').innerHTML=Object.entries(src).map(([k,v])=>'<div class="source-row"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span>'+escapeHtml(k)+'</span><strong>'+v+'</strong></div><div class="bar"><span style="width:'+Math.round(v/Math.max(all.length,1)*100)+'%"></span></div></div></div>').join('')||'<div class="empty">No source data yet.</div>';
+$('activityList').innerHTML=all.slice(0,3).map(l=>'<div class="task-row"><div class="task-left"><div class="task-icon">↗</div><div><strong>'+escapeHtml(l.name)+'</strong><div class="muted">'+escapeHtml(l.stage)+' · '+escapeHtml(l.source)+'</div></div></div><span class="muted">Now</span></div>').join('')||'<div class="empty">No recent activity.</div>';
+const tasks=all.filter(l=>l.stage==='New enquiry'||l.stage==='Contacted').slice(0,4);$('taskList').innerHTML=tasks.map(l=>'<div class="task-row"><div class="task-left"><div class="task-icon">◷</div><div><strong>'+escapeHtml(l.name)+'</strong><div class="muted">'+(l.stage==='New enquiry'?'Review new enquiry':'Follow-up due')+'</div></div></div><span class="tag amber">'+l.score+'</span></div>').join('')||'<div class="empty">No pending actions.</div>';
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('addBtn').onclick=()=>$('modal').classList.add('open');$('cancelBtn').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
+$('leadForm').onsubmit=e=>{e.preventDefault();const name=$('leadName').value.trim();if(!name)return;const need=$('leadNeed').value;const score=Math.min(95,45+(need?20:0)+($('leadPhone').value?10:0)+($('leadEmail').value?10:0));leads.unshift({name,phone:$('leadPhone').value,email:$('leadEmail').value,source:$('leadSource').value,stage:'New enquiry',score,type:'inbound',need,industry:current});$('leadForm').reset();$('modal').classList.remove('open');render();toast('Lead added to '+industries.find(i=>i.key===current).label+'.')};
+$('search').oninput=render;$('stageFilter').onchange=()=>{$('stageFilter').dataset.value=$('stageFilter').value;render()};
+$('assistBtn').onclick=()=>{const top=filtered().filter(l=>l.score>=70&&l.stage!=='Won'&&l.stage!=='Lost').sort((a,b)=>b.score-a.score);toast(top.length?('Priority: '+top[0].name+' — review enquiry and contact permission before follow-up.'):'No high-priority open leads in this view.')};
+$('importBtn').onclick=()=>$('csvFile').click();
+$('csvFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();const lines=text.split(/\r?\n/).filter(Boolean);if(lines.length<2){toast('CSV needs a header and at least one row.');return}const headers=lines[0].split(',').map(x=>x.trim().toLowerCase());let count=0;for(const line of lines.slice(1)){const vals=line.split(',').map(x=>x.trim().replace(/^"|"$/g,''));const obj=Object.fromEntries(headers.map((h,i)=>[h,vals[i]||'']));const name=obj.name||obj.full_name||obj['full name'];if(!name)continue;leads.unshift({name,phone:obj.phone||'',email:obj.email||'',source:'CSV import',stage:'New enquiry',score:50,type:'inbound',need:obj.need||obj.requirement||'',industry:current});count++}render();toast(count+' demo lead(s) imported. For production, use the validated server import.');e.target.value=''};
+render();
+</script>
+</body></html>
