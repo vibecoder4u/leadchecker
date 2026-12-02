@@ -58,8 +58,8 @@ class ApiTests(unittest.TestCase):
   with self.assertRaises(HTTPError) as e:urlopen(req)
   self.assertEqual(e.exception.code,400)
  def test_task_cannot_reference_another_workspaces_lead(self):
-  status,_=self.post("/api/tasks",{"lead_id":"not-owned","title":"Cross-tenant"})
-  self.assertEqual(status,404)
+  with self.assertRaises(HTTPError) as e:self.post("/api/tasks",{"lead_id":"not-owned","title":"Cross-tenant"})
+  self.assertEqual(e.exception.code,404)
  def test_industry_data_is_isolated(self):
   self.post("/api/leads",{"industry":"gym","full_name":"Gym lead"});self.assertEqual(self.get("/api/leads?industry=salon")[1]["leads"],[])
 if __name__=="__main__":unittest.main()
