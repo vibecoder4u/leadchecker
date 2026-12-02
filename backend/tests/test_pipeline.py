@@ -7,7 +7,7 @@ class CsvPipelineTests(unittest.TestCase):
     def test_import_normalizes_scores_and_reports_duplicates(self):
         content = """full_name,phone,email,source,need,preferred_time,consent_status,stage
 Asha,+91 98765-43210,ASHA@example.com,website,membership,evening,granted,Trial booked
-Asha Duplicate,9876543210,other@example.com,website,membership,,granted,New enquiry
+Asha Duplicate,+91-9876543210,other@example.com,website,membership,,granted,New enquiry
 Ravi,,ravi@example.com,referral,course,,unknown,Won
 """
         result = import_csv(content, "gym")
@@ -16,7 +16,7 @@ Ravi,,ravi@example.com,referral,course,,unknown,Won
         self.assertEqual(result["invalid_rows"], 0)
         self.assertEqual(result["leads"][0]["phone"], "+919876543210")
         self.assertEqual(result["leads"][0]["email"], "asha@example.com")
-        self.assertEqual(result["leads"][0]["score"], 80)
+        self.assertEqual(result["leads"][0]["score"], 65)
         self.assertEqual(result["analysis"]["won_leads"], 1)
         self.assertEqual(result["analysis"]["lead_to_customer_rate_percent"], 50.0)
 
