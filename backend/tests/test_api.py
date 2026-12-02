@@ -40,6 +40,26 @@ class ApiTests(unittest.TestCase):
   req=Request(self.base+"/api/leads",data=b'{"industry":"gym","full_name":""}',headers={"Content-Type":"application/json","Cookie":self.cookie,"X-CSRF-Token":self.csrf})
   with self.assertRaises(HTTPError) as e:urlopen(req)
   self.assertEqual(e.exception.code,400)
+ def test_follow_up_task_is_persistent_and_completable(self):
+  _,lead=self.post("/api/leads",{"industry":"gym","full_name":"Task Member"})
+  lid=lead["lead"]["id"]
+  status,created=self.post("/api/tasks",{"lead_id":lid,"title":"Call to confirm trial"})
+  self.assertEqual(status,201);tid=created["task"]["id"]
+  tasks=self.get("/api/tasks")[1]["tasks"];self.assertEqual(len(tasks),1);self.assertEqual(tasks[0]["status"],"open")
+  status,done=self.post("/api/tasks/"+tid+"/complete",{});self.assertEqual(status,200)
+  self.assertEqual(self.get("/api/tasks")[1]["tasks"][0]["status"],"completed")
+ def test_stage_change_is_validated_and_logged(self):
+  _,lead=self.post("/api/leads",{"industry":"gym","full_name":"Stage Member"})
+  lid=lead["lead"]["id"]
+  status,result=self.post("/api/leads/"+lid+"/stage",{"stage":"Trial booked"})
+  self.assertEqual(status,200);self.assertEqual(result["stage"],"Trial booked")
+  self.assertEqual(self.get("/api/activities")[1]["activities"][0]["kind"],"stage_changed")
+  req=Request(self.base+"/api/leads/"+lid+"/stage",data=json.dumps({"stage":"Not a stage"}).encode(),headers={"Content-Type":"application/json","Cookie":self.cookie,"X-CSRF-Token":self.csrf},method="POST")
+  with self.assertRaises(HTTPError) as e:urlopen(req)
+  self.assertEqual(e.exception.code,400)
+ def test_task_cannot_reference_another_workspaces_lead(self):
+  status,_=self.post("/api/tasks",{"lead_id":"not-owned","title":"Cross-tenant"})
+  self.assertEqual(status,404)
  def test_industry_data_is_isolated(self):
   self.post("/api/leads",{"industry":"gym","full_name":"Gym lead"});self.assertEqual(self.get("/api/leads?industry=salon")[1]["leads"],[])
 if __name__=="__main__":unittest.main()
