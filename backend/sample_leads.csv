@@ -1,0 +1,5 @@
+full_name,phone,email,source,need,preferred_time,consent_status,stage
+Asha Sharma,+91 98765 43210,asha@example.com,website,membership,evening,granted,New enquiry
+Rahul Verma,+91 98765 43211,rahul@example.com,referral,membership,morning,granted,Trial booked
+Meera Patel,+91 98765 43212,meera@example.com,public_directory,,,unknown,New enquiry
+Asha Duplicate,9876543210,duplicate@example.com,website,membership,evening,granted,New enquiry
