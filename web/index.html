@@ -28,7 +28,7 @@
   <div class="side-bottom"><strong>Demo workspace</strong>Sample data only. Connect your own sources to use live leads.</div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="crumb">Workspace / <strong id="crumbIndustry">Gym & Fitness</strong></div><div class="top-actions"><span class="muted">Demo mode</span><div class="avatar">LC</div></div></header>
+<header class="topbar"><div class="crumb">Workspace / <strong id="crumbIndustry">Gym & Fitness</strong></div><div class="top-actions"><span class="muted" id="apiStatus">Connecting to local API…</span><div class="avatar">LC</div></div></header>
 <div class="wrap">
   <section class="heading"><div><h1>Good afternoon 👋</h1><div class="sub">Here's what's happening with your leads today.</div></div><div class="heading-actions"><button class="btn" id="importBtn">↑ Import CSV</button><button class="btn primary" id="addBtn">＋ Add lead</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden></div></section>
   <div class="industry-row" id="industryTabs"></div>
@@ -61,7 +61,7 @@
 <div class="field"><label for="leadName">Full name *</label><input id="leadName" required placeholder="e.g. Aditi Sharma"></div>
 <div class="field"><label for="leadPhone">Phone</label><input id="leadPhone" placeholder="+91…"></div>
 <div class="field"><label for="leadEmail">Email</label><input id="leadEmail" type="email" placeholder="name@example.com"></div>
-<div class="field"><label for="leadSource">Source</label><select id="leadSource"><option>Website form</option><option>Referral</option><option>Walk-in</option><option>CSV import</option><option>Partner integration</option></select></div>
+<div class="field"><label for="leadSource">Source</label><select id="leadSource"><option value="website">Website</option><option value="referral">Referral</option><option value="walk-in">Walk-in</option><option value="manual">Manual</option></select></div><div class="field"><label for="leadConsent">Contact permission</label><select id="leadConsent"><option value="unknown">Unknown / not recorded</option><option value="granted">Granted</option><option value="denied">Denied</option></select></div>
 <div class="field full"><label for="leadNeed">Enquiry / requirement</label><input id="leadNeed" placeholder="What are they interested in?"></div>
 </div><div class="modal-actions"><button type="button" class="btn" id="cancelBtn">Cancel</button><button class="btn primary" type="submit">Save lead</button></div></form></div></div>
 <div class="toast" id="toast"></div>
@@ -77,20 +77,15 @@ const industries=[
  {key:'general',label:'Other Business',badge:'GENERAL PLAYBOOK',stages:['New enquiry','Contacted','Appointment booked','Won','Lost'],event:'Appointment booked'}
 ];
 let current='gym';
-let leads=[
- {name:'Aarav Mehta',phone:'+91 98765 43210',email:'aarav@example.com',source:'Website form',stage:'Trial booked',score:92,type:'inbound',need:'Strength training',industry:'gym'},
- {name:'Diya Patel',phone:'+91 98111 22334',email:'diya@example.com',source:'Referral',stage:'New enquiry',score:84,type:'referral',need:'Weight training',industry:'gym'},
- {name:'Kabir Shah',phone:'+91 98989 11223',email:'kabir@example.com',source:'Instagram form',stage:'Contacted',score:76,type:'inbound',need:'Personal training',industry:'gym'},
- {name:'Mira Joshi',phone:'+91 97777 66554',email:'mira@example.com',source:'Walk-in',stage:'Won',score:95,type:'inbound',need:'Annual membership',industry:'gym'},
- {name:'Rohan Verma',phone:'+91 96666 55443',email:'rohan@example.com',source:'Website form',stage:'New enquiry',score:61,type:'inbound',need:'Group classes',industry:'gym'},
- {name:'Sara Khan',phone:'+91 95555 44332',email:'sara@example.com',source:'Referral',stage:'Contacted',score:72,type:'referral',need:'Fitness consultation',industry:'gym'},
- {name:'Neel Rao',phone:'+91 94444 33221',email:'neel@example.com',source:'Partner integration',stage:'Lost',score:33,type:'inbound',need:'Membership enquiry',industry:'gym'}
-];
+let leads=[];
+let apiConnected=false;
 const $=id=>document.getElementById(id);
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function stageTag(s){return s==='Won'?'green':s==='Lost'?'':'purple'}
-function renderTabs(){$('industryTabs').innerHTML=industries.map(i=>'<button class="chip '+(i.key===current?'active':'')+'" data-key="'+i.key+'">'+i.label+'</button>').join('');document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{current=b.dataset.key;render()})}
+function renderTabs(){$('industryTabs').innerHTML=industries.map(i=>'<button class="chip '+(i.key===current?'active':'')+'" data-key="'+i.key+'">'+i.label+'</button>').join('');document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{current=b.dataset.key;loadLeads()})}
 function filtered(){const q=$('search').value.toLowerCase(),s=$('stageFilter').value;return leads.filter(l=>l.industry===current&&(!q||[l.name,l.phone,l.email,l.need].join(' ').toLowerCase().includes(q))&&(s==='all'||l.stage===s))}
+async function api(path,options={}){const response=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||('API error '+response.status));return body}
+async function loadLeads(){try{const result=await api('/api/leads?industry='+encodeURIComponent(current));leads=result.leads;apiConnected=true;$('apiStatus').textContent='Connected · SQLite';$('apiStatus').style.color='var(--green)';render()}catch(error){apiConnected=false;$('apiStatus').textContent='API offline';$('apiStatus').style.color='var(--red)';toast('Start backend with: python -m leadchecker.server');}}
 function render(){const pack=industries.find(i=>i.key===current);$('crumbIndustry').textContent=pack.label;$('industryBadge').textContent=pack.badge;renderTabs();const rows=filtered();const all=leads.filter(l=>l.industry===current);$('mTotal').textContent=all.length;$('mQualified').textContent=all.filter(l=>l.score>=70).length;$('mAppointments').textContent=all.filter(l=>l.stage.toLowerCase().includes('booked')).length;$('mWon').textContent=all.filter(l=>l.stage==='Won').length;
 $('stageFilter').innerHTML='<option value="all">All stages</option>'+pack.stages.map(s=>'<option>'+s+'</option>').join('');const oldStage=$('stageFilter').dataset.value;if(oldStage&&pack.stages.includes(oldStage))$('stageFilter').value=oldStage;
 $('leadRows').innerHTML=rows.length?rows.map(l=>'<tr><td><div class="person"><div class="person-icon">'+l.name.split(' ').map(x=>x[0]).slice(0,2).join('')+'</div><div><strong>'+escapeHtml(l.name)+'</strong><small>'+escapeHtml(l.email||l.phone||'No contact details')+'</small></div></div></td><td>'+escapeHtml(l.source)+'</td><td><span class="tag '+stageTag(l.stage)+'">'+escapeHtml(l.stage)+'</span></td><td class="score">'+l.score+'/100</td><td><span class="tag">'+escapeHtml(l.type)+'</span></td></tr>').join(''):'<tr><td colspan="5"><div class="empty">No leads match this view. Add a lead or import a CSV.</div></td></tr>';
@@ -100,11 +95,11 @@ const tasks=all.filter(l=>l.stage==='New enquiry'||l.stage==='Contacted').slice(
 }
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('addBtn').onclick=()=>$('modal').classList.add('open');$('cancelBtn').onclick=()=>$('modal').classList.remove('open');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('open')};
-$('leadForm').onsubmit=e=>{e.preventDefault();const name=$('leadName').value.trim();if(!name)return;const need=$('leadNeed').value;const score=Math.min(95,45+(need?20:0)+($('leadPhone').value?10:0)+($('leadEmail').value?10:0));leads.unshift({name,phone:$('leadPhone').value,email:$('leadEmail').value,source:$('leadSource').value,stage:'New enquiry',score,type:'inbound',need,industry:current});$('leadForm').reset();$('modal').classList.remove('open');render();toast('Lead added to '+industries.find(i=>i.key===current).label+'.')};
+$('leadForm').onsubmit=e=>{e.preventDefault();const name=$('leadName').value.trim();if(!name)return;const need=$('leadNeed').value;const score=Math.min(95,45+(need?20:0)+($('leadPhone').value?10:0)+($('leadEmail').value?10:0));const payload={industry:current,full_name:name,phone:$('leadPhone').value,email:$('leadEmail').value,source:$('leadSource').value,stage:'New enquiry',need,consent_status:$('leadConsent').value};try{await api('/api/leads',{method:'POST',body:JSON.stringify(payload)});$('leadForm').reset();$('modal').classList.remove('open');await loadLeads();toast('Lead saved to the database.')}catch(error){toast(error.message)}};
 $('search').oninput=render;$('stageFilter').onchange=()=>{$('stageFilter').dataset.value=$('stageFilter').value;render()};
 $('assistBtn').onclick=()=>{const top=filtered().filter(l=>l.score>=70&&l.stage!=='Won'&&l.stage!=='Lost').sort((a,b)=>b.score-a.score);toast(top.length?('Priority: '+top[0].name+' — review enquiry and contact permission before follow-up.'):'No high-priority open leads in this view.')};
 $('importBtn').onclick=()=>$('csvFile').click();
-$('csvFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;const text=await file.text();const lines=text.split(/\r?\n/).filter(Boolean);if(lines.length<2){toast('CSV needs a header and at least one row.');return}const headers=lines[0].split(',').map(x=>x.trim().toLowerCase());let count=0;for(const line of lines.slice(1)){const vals=line.split(',').map(x=>x.trim().replace(/^"|"$/g,''));const obj=Object.fromEntries(headers.map((h,i)=>[h,vals[i]||'']));const name=obj.name||obj.full_name||obj['full name'];if(!name)continue;leads.unshift({name,phone:obj.phone||'',email:obj.email||'',source:'CSV import',stage:'New enquiry',score:50,type:'inbound',need:obj.need||obj.requirement||'',industry:current});count++}render();toast(count+' demo lead(s) imported. For production, use the validated server import.');e.target.value=''};
-render();
+$('csvFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const result=await api('/api/import',{method:'POST',body:JSON.stringify({industry:current,csv_text:await file.text()})});await loadLeads();toast(result.imported+' saved · '+result.duplicates_skipped+' duplicates · '+result.invalid_rows+' invalid rows')}catch(error){toast(error.message)}finally{e.target.value=''}};
+loadLeads();
 </script>
 </body></html>
